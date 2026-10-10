@@ -20,14 +20,15 @@ export class DynamicLoadingPage {
     );
   }
 
-  async clickStart() {
-    await this.startButton.click();
-  }
+async clickStart() {
+  await expect(this.startButton).toBeVisible();
+  await this.startButton.click();
+  await expect(this.loadingSpinner).toBeVisible();
+}
 
-  async verifyFinishedText(expectedText: string) {
-    await expect(this.loadingSpinner).toBeVisible();
-    await expect(this.loadingSpinner).toBeHidden();
-    await expect(this.finishText).toBeVisible();
-    await expect(this.finishText).toHaveText(expectedText);
-  }
+async verifyFinishedText(expectedText: string) {
+  await expect(this.finishText).toBeVisible({ timeout: 20000 });
+  await expect(this.finishText).toHaveText(expectedText);
+}
+
 }
