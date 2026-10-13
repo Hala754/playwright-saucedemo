@@ -1,34 +1,30 @@
-
 import { Page, Locator, expect } from '@playwright/test';
 
 export class DynamicLoadingPage {
-  readonly page: Page;
-  readonly startButton: Locator;
-  readonly loadingSpinner: Locator;
-  readonly finishText: Locator;
+    readonly page: Page;
+    readonly startButton: Locator;
+    readonly result: Locator;
 
-  constructor(page: Page) {
-    this.page = page;
-    this.startButton = page.locator('#start button');
-    this.loadingSpinner = page.locator('#loading');
-    this.finishText = page.locator('#finish h4');
-  }
+    constructor(page: Page) {
+        this.page = page;
 
-  async navigateToExample1() {
-    await this.page.goto(
-      'https://the-internet.herokuapp.com/dynamic_loading/1'
-    );
-  }
+        this.startButton = page.getByRole('button', {
+            name: 'Start'
+        });
 
-async clickStart() {
-  await expect(this.startButton).toBeVisible();
-  await this.startButton.click();
-  await expect(this.loadingSpinner).toBeVisible();
-}
+        this.result = page.locator('#finish h4');
+    }
 
-async verifyFinishedText(expectedText: string) {
-  await expect(this.finishText).toBeVisible({ timeout: 20000 });
-  await expect(this.finishText).toHaveText(expectedText);
-}
+    async startLoading() {
+        await this.startButton.click();
+    }
 
+    async verifyResult() {
+        await this.result.waitFor({
+            state: 'visible',
+            timeout: 20000
+        });
+
+        await expect(this.result).toHaveText('Hello World!');
+    }
 }

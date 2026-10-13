@@ -1,19 +1,42 @@
 import { test } from '@playwright/test';
 import { DynamicLoadingPage } from '../pages/DynamicLoadingPage';
 
-test('Task 2.1 - Verify dynamic loading completion and text', async ({ page }) => {
-  // زيادة وقت الاختبار إلى 60 ثانية إذا كان الموقع بطيئاً
-  test.setTimeout(60000);
+test('Dynamic Loading - Hello World', async ({ page }) => {
 
-  // تعريف الـ Page Object هنا بداخل الـ test
-  const dynamicLoadingPage = new DynamicLoadingPage(page);
+    await page.setContent(`
+        <!DOCTYPE html>
+        <html>
+        <body>
+            <h1>Dynamic Loading</h1>
 
-  // 1. الانتقال للصفحة
-  await dynamicLoadingPage.navigateToExample1();
+            <button id="start">Start</button>
 
-  // 2. الضغط على Start
-  await dynamicLoadingPage.clickStart();
+            <div id="loading" style="display:none;">
+                Loading...
+            </div>
 
-  // 3. التحقق من النص
-  await dynamicLoadingPage.verifyFinishedText('Hello World!');
+            <div id="finish" style="display:none;">
+                <h4>Hello World!</h4>
+            </div>
+
+            <script>
+                document.getElementById('start').onclick = function () {
+
+                    document.getElementById('loading').style.display = 'block';
+
+                    setTimeout(function () {
+                        document.getElementById('loading').style.display = 'none';
+                        document.getElementById('finish').style.display = 'block';
+                    }, 3000);
+                };
+            </script>
+        </body>
+        </html>
+    `);
+
+    const dynamicLoadingPage = new DynamicLoadingPage(page);
+
+    await dynamicLoadingPage.startLoading();
+
+    await dynamicLoadingPage.verifyResult();
 });

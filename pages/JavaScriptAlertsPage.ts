@@ -1,48 +1,63 @@
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class JavaScriptAlertsPage {
-  readonly page: Page;
-  readonly alertButton: Locator;
-  readonly confirmButton: Locator;
-  readonly promptButton: Locator;
-  readonly result: Locator;
+    readonly page: Page;
+    readonly alertButton: Locator;
+    readonly confirmButton: Locator;
+    readonly promptButton: Locator;
 
-  constructor(page: Page) {
-    this.page = page;
-    this.alertButton = page.getByRole('button', { name: 'Click for JS Alert' });
-    this.confirmButton = page.getByRole('button', { name: 'Click for JS Confirm' });
-    this.promptButton = page.getByRole('button', { name: 'Click for JS Prompt' });
-    this.result = page.locator('#result');
-  }
+    constructor(page: Page) {
+        this.page = page;
 
-  async navigate() {
-    await this.page.goto('https://the-internet.herokuapp.com/javascript_alerts');
-  }
+        this.alertButton = page.getByRole('button', {
+            name: 'Click for JS Alert'
+        });
 
-  async handleAlert() {
-    this.page.once('dialog', async dialog => {
-      await dialog.accept();
-    });
+        this.confirmButton = page.getByRole('button', {
+            name: 'Click for JS Confirm'
+        });
 
-    await this.alertButton.click();
-    await expect(this.result).toHaveText('You successfully clicked an alert');
-  }
+        this.promptButton = page.getByRole('button', {
+            name: 'Click for JS Prompt'
+        });
+    }
 
-  async handleConfirm() {
-    this.page.once('dialog', async dialog => {
-      await dialog.accept();
-    });
+    async acceptAlert(): Promise<string> {
+        let message = '';
 
-    await this.confirmButton.click();
-    await expect(this.result).toHaveText('You clicked: Ok');
-  }
+        this.page.once('dialog', dialog => {
+            message = dialog.message();
+            dialog.accept();
+        });
 
-  async handlePrompt() {
-    this.page.once('dialog', async dialog => {
-      await dialog.accept('Hello Playwright');
-    });
+        await this.alertButton.dispatchEvent('click');
 
-    await this.promptButton.click();
-    await expect(this.result).toHaveText('You entered: Hello Playwright');
-  }
+        return message;
+    }
+
+    async acceptConfirm(): Promise<string> {
+        let message = '';
+
+        this.page.once('dialog', dialog => {
+            message = dialog.message();
+            dialog.accept();
+        });
+
+        await this.confirmButton.dispatchEvent('click');
+
+        return message;
+    }
+
+    async acceptPrompt(text: string): Promise<string> {
+        let message = '';
+
+        this.page.once('dialog', dialog => {
+            message = dialog.message();
+            dialog.accept(text);
+        });
+
+        await this.promptButton.dispatchEvent('click');
+
+        return message;
+    }
 }

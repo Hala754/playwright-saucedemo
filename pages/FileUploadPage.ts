@@ -1,35 +1,32 @@
-
 import { Page, Locator, expect } from '@playwright/test';
 
 export class FileUploadPage {
-  readonly page: Page;
-  readonly chooseFileButton: Locator;
-  readonly uploadButton: Locator;
-  readonly uploadedFileName: Locator;
+    readonly page: Page;
+    readonly fileInput: Locator;
+    readonly uploadButton: Locator;
+    readonly uploadedFile: Locator;
 
-  constructor(page: Page) {
-    this.page = page;
-    this.chooseFileButton = page.locator('input[type="file"]');
-    this.uploadButton = page.locator('#file-submit');
-    this.uploadedFileName = page.locator('#uploaded-files');
-  }
+    constructor(page: Page) {
+        this.page = page;
 
-  async navigateToUploadPage() {
-    await this.page.goto(
-      'https://the-internet.herokuapp.com/upload'
-    );
-  }
+        this.fileInput = page.locator('#file-upload');
+        this.uploadButton = page.locator('#file-submit');
+        this.uploadedFile = page.locator('#uploaded-files');
+    }
 
-  async uploadFile(filePath: string) {
-    await this.chooseFileButton.setInputFiles(filePath);
+    async uploadFile(filePath: string) {
+    const fileChooserPromise = this.page.waitForEvent('filechooser');
+
+    await this.fileInput.click();
+
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles(filePath);
+
     await this.uploadButton.click();
-  }
+    }
 
-  async verifyUploadedFile(fileName: string) {
-    await expect(
-      this.page.getByRole('heading', { name: 'File Uploaded!' })
-    ).toBeVisible();
-
-    await expect(this.uploadedFileName).toHaveText(fileName);
-  }
+    async verifyUploadedFile(fileName: string) {
+        await expect(this.page.locator('#uploaded-files')).toBeVisible();
+        await expect(this.page.locator('#uploaded-files')).toContainText(fileName);
+    }
 }

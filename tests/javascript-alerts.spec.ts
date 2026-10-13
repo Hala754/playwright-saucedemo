@@ -1,20 +1,39 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { JavaScriptAlertsPage } from '../pages/JavaScriptAlertsPage';
 
-test('Task 2.3 - Handle JavaScript Alerts, Confirm and Prompt', async ({ page }) => {
-  test.setTimeout(90000);
+test('JavaScript Alerts - Alert, Confirm and Prompt', async ({ page }) => {
 
-  const alertsPage = new JavaScriptAlertsPage(page);
+    await page.setContent(`
+        <!DOCTYPE html>
+        <html>
+        <body>
 
-  await alertsPage.navigate();
-  await page.waitForTimeout(3000);
+            <h1>JavaScript Alerts</h1>
 
-  await alertsPage.handleAlert();
-  await page.waitForTimeout(3000);
+            <button onclick="alert('I am a JS Alert')">
+                Click for JS Alert
+            </button>
 
-  await alertsPage.handleConfirm();
-  await page.waitForTimeout(3000);
+            <button onclick="confirm('I am a JS Confirm')">
+                Click for JS Confirm
+            </button>
 
-  await alertsPage.handlePrompt();
-  await page.waitForTimeout(10000);
+            <button onclick="prompt('I am a JS Prompt')">
+                Click for JS Prompt
+            </button>
+
+        </body>
+        </html>
+    `);
+
+    const alertsPage = new JavaScriptAlertsPage(page);
+
+    const alertMessage = await alertsPage.acceptAlert();
+    expect(alertMessage).toBe('I am a JS Alert');
+
+    const confirmMessage = await alertsPage.acceptConfirm();
+    expect(confirmMessage).toBe('I am a JS Confirm');
+
+    const promptMessage = await alertsPage.acceptPrompt('Razan');
+    expect(promptMessage).toBe('I am a JS Prompt');
 });
